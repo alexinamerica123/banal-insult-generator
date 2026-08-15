@@ -1,0 +1,188 @@
+<div id="banal-insult-generator">
+  <div class="insult-card">
+    <p id="insult-text">Click the button for a devastatingly mild insult.</p>
+    <button id="generate-btn" onclick="generateInsult()">Mildly Offend Me</button>
+  </div>
+</div>
+
+<style>
+  #banal-insult-generator {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    padding: 20px;
+  }
+  
+  .insult-card {
+    background: #fdfbf7;
+    border: 2px solid #2c3e50;
+    border-radius: 12px;
+    padding: 30px;
+    max-width: 450px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 4px 4px 0px #2c3e50;
+  }
+  
+  #insult-text {
+    font-size: 1.25rem;
+    color: #2c3e50;
+    min-height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.4;
+    margin-bottom: 20px;
+    font-weight: 500;
+  }
+  
+  #generate-btn {
+    background-color: #e74c3c;
+    color: white;
+    border: 2px solid #2c3e50;
+    padding: 12px 24px;
+    font-size: 1rem;
+    font-weight: bold;
+    border-radius: 6px;
+    cursor: pointer;
+    box-shadow: 2px 2px 0px #2c3e50;
+    transition: all 0.1s ease;
+  }
+  
+  #generate-btn:hover {
+    background-color: #c0392b;
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0px #2c3e50;
+  }
+  
+  #generate-btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: 0px 0px 0px #2c3e50;
+  }
+</style>
+
+<script>
+  const starters = [
+    // Originals
+    "You have the exact energy of",
+    "You remind me of",
+    "You possess all the charisma of",
+    "You look like",
+    "You handle pressure like",
+    "You give off the vibe of",
+    // 20 New Starters
+    "You move through life with the enthusiasm of",
+    "Your personality is strikingly similar to",
+    "You approach problem-solving like",
+    "You hold conversation with the presence of",
+    "You radiate the aesthetic charm of",
+    "You tackle daily tasks like",
+    "Your overall vibe is best described as",
+    "You command a room much like",
+    "You bring the excitement of",
+    "You project the inner confidence of",
+    "You operate at the velocity of",
+    "Your life story reads like",
+    "You carry yourself with the grace of",
+    "Your presence is comparable to",
+    "You handle responsibility with the vigor of",
+    "You express emotions like",
+    "Your charm offensive is about as effective as",
+    "You navigate social dynamics like",
+    "You make decisions with the resolve of",
+    "Your personal style feels like"
+  ];
+
+  const middles = [
+    // Originals
+    "a lukewarm cup of decaf tea",
+    "a damp pair of Tuesday socks",
+    "an unseasoned mashed potato",
+    "a slightly deflated beach ball",
+    "a coupon that expired yesterday",
+    "a beige hallway in a dentist's office",
+    "a butter knife trying to cut a steak",
+    "an instruction manual written in light gray font",
+    "a shopping trolley with one squeaky wheel",
+    "a pre-installed printer software update",
+    // 20 New Middles
+    "a half-eaten rice cake",
+    "a room-temperature glass of tap water",
+    "a generic store-brand paper towel",
+    "a buffering loading icon at 99%",
+    "a low-battery warning on a smoke detector",
+    "a cardboard box filled with packing peanuts",
+    "a pencil that only has an eraser nib left",
+    "a piece of stale whole-wheat toast",
+    "a USB drive that takes three tries to plug in",
+    "a mild traffic delay on a clear day",
+    "a bookmark in a book you will never finish",
+    "an unsalted saltine cracker",
+    "a hotel room artwork painting of abstract shapes",
+    "a pair of beige khakis with an elastic waistband",
+    "a fortune cookie with no fortune inside",
+    "a single, lukewarm microwave french fry",
+    "a plastic fork missing two of its tines",
+    "a scratch-off lottery ticket that won $1",
+    "a strictly regulated terms of service document",
+    "a ceiling fan set to the lowest possible speed"
+  ];
+
+  const endings = [
+    // Originals
+    "that nobody asked for.",
+    "left out in the rain.",
+    "sitting in an empty waiting room.",
+    "on a rainy Sunday afternoon.",
+    "that relies heavily on default settings.",
+    "trying its best, but failing quietly.",
+    "that everyone politely ignores.",
+    "struggling to hold open a heavy door.",
+    // 20 New Endings
+    "that arrived three days after the event.",
+    "found at the back of a forgotten pantry drawer.",
+    "running entirely on factory default configurations.",
+    "sitting quietly on a moderate heat setting.",
+    "waiting patienty in an empty DMV lobby.",
+    "that lost its original packaging long ago.",
+    "left on 'read' by an automated system.",
+    "struggling to stand out in a beige room.",
+    "that missed the memo entirely.",
+    "stuck on the secondary menu setting.",
+    "operating at roughly 40% efficiency.",
+    "fading slowly into the background wallpaper.",
+    "holding up a line of two very patient people.",
+    "awaiting approval from a committee that dissolved in 2014.",
+    "that could have easily been an email.",
+    "carefully stored in a labeled Tupperware container.",
+    "that just barely meets minimum state requirements.",
+    "offering mild resistance to an gentle breeze.",
+    "tucked safely inside a three-ring binder.",
+    "drifting slowly through an airport lounge."
+  ];
+
+  const standalones = [
+    "I hope your next avocado is 90% pit.",
+    "You are the human equivalent of a participation trophy.",
+    "I bet you use the 'volume 11' button and think it’s dynamic.",
+    "You look like you double-space after a period on a text message.",
+    "Your favorite flavor of ice cream is clearly 'ice'.",
+    "I hope both sides of your pillow are uncomfortably warm tonight.",
+    "You seem like the kind of person who claps when the plane lands."
+  ];
+
+  function generateInsult() {
+    const textElement = document.getElementById("insult-text");
+    
+    // 20% chance to pick a standalone, 80% chance to build a composite
+    if (Math.random() < 0.2) {
+      const randomStandalone = standalones[Math.floor(Math.random() * standalones.length)];
+      textElement.innerText = randomStandalone;
+    } else {
+      const s = starters[Math.floor(Math.random() * starters.length)];
+      const m = middles[Math.floor(Math.random() * middles.length)];
+      const e = endings[Math.floor(Math.random() * endings.length)];
+      textElement.innerText = `${s} ${m} ${e}`;
+    }
+  }
+</script>
